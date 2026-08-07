@@ -1,0 +1,21 @@
+services:
+  hisense-ac:
+    build:
+      context: .
+      args:
+        VERSION: "1.1.1"
+    image: hisense-ac-patched:1.1.1
+    container_name: hisense-ac
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - /mnt/user/appdata/hisense-ac:/config/hisense
+      - ./options.json:/data/options.json:ro
+    environment:
+      - CONFIG_DIR=/config/hisense
+      - OPTIONS_FILE=/data/options.json
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
