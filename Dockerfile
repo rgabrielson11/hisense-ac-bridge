@@ -28,9 +28,9 @@ RUN echo "${VERSION}" > /app/VERSION
 # Log monitoring API (port 8889)
 COPY log_api.py /app/log_api.py
 
-# Pre-seed AC config
-RUN mkdir -p /app/seed
-COPY config_airconditionergarage.json /app/seed/config_airconditionergarage.json
+# NOTE: the AC unit's config_*.json (LAN key) is device-specific and is
+# NOT baked into this image. Mount it into the Config Directory volume
+# (CONFIG_DIR, e.g. /config/hisense) at runtime instead - see README.
 COPY entrypoint.sh /app/entrypoint.sh
 RUN chmod +x /app/entrypoint.sh
 
