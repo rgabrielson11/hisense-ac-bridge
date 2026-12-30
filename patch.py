@@ -1,6 +1,6 @@
 import ast, re
 
-VERSION = "1.1.1"
+VERSION = "1.2.0"
 
 # ── Patch 1: control_value.py - get_temp/set_temp ─────────────────────────
 path = '/app/aircon/control_value.py'

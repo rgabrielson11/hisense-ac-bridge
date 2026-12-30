@@ -1,6 +1,7 @@
-FROM deiger/aircon:latest
+# Pinned: upstream :latest has not moved since 2021
+FROM deiger/aircon:0.3.19
 
-ARG VERSION=1.0.1
+ARG VERSION=1.2.0
 LABEL version="${VERSION}"
 LABEL description="hisense-ac-bridge patched for hismart-us Fahrenheit units"
 
@@ -8,7 +9,7 @@ LABEL description="hisense-ac-bridge patched for hismart-us Fahrenheit units"
 RUN sed -i \
     "s/CELSIUS_BASED_APPS = {'fglair-eu', 'hisense-eu', 'hismart-eu', 'hismart-us'}/CELSIUS_BASED_APPS = {'fglair-eu', 'hisense-eu', 'hismart-eu'}/" \
     /app/aircon/app_mappings.py \
-  && grep "CELSIUS_BASED_APPS" /app/aircon/app_mappings.py
+  && ! grep "^CELSIUS_BASED_APPS.*hismart-us" /app/aircon/app_mappings.py
 
 # Patch 2,3,4: temperature decoding + retained MQTT
 COPY patch.py /tmp/patch.py
@@ -20,7 +21,7 @@ COPY run.sh /run.sh
 RUN chmod +x /run.sh
 
 # Clear pyc cache so patched source is used
-RUN find /app/aircon/__pycache__ -name "*.pyc" -delete && echo "pyc cleared"
+RUN find /app/aircon/__pycache__ -name "*.pyc" -delete 2>/dev/null; true && echo "pyc cleared"
 
 # Write version file for runtime logging
 RUN echo "${VERSION}" > /app/VERSION

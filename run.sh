@@ -27,6 +27,10 @@ for i in $(find $CONFIG_DIR -maxdepth 1 -type f -name "config_*.json" -exec base
   do configs="$configs --config $CONFIG_DIR/$i --type $TYPE"
 done
 
+LOCAL_IP=$(jq -r ".local_ip // \"\"" $OPTIONS_FILE)
+LOCAL_IP_ARGS=""
+[ -n "$LOCAL_IP" ] && LOCAL_IP_ARGS="--local_ip $LOCAL_IP"
+
 MQTT_ARGS=""
 if [ -n "$MQTT_HOST" ]; then
   MQTT_ARGS="--mqtt_host $MQTT_HOST --mqtt_port $MQTT_PORT"
@@ -35,5 +39,5 @@ if [ -n "$MQTT_HOST" ]; then
   fi
 fi
 
-echo "Starting: python -m aircon --log_level $LOG_LEVEL run --port $PORT $MQTT_ARGS $configs"
-python -m aircon --log_level $LOG_LEVEL run --port $PORT $MQTT_ARGS $configs
+echo "Starting aircon on port $PORT, MQTT ${MQTT_HOST:-off}"
+python -m aircon --log_level $LOG_LEVEL run --port $PORT $LOCAL_IP_ARGS $MQTT_ARGS $configs
